@@ -55,6 +55,45 @@ test("A09 reproducible with reordered input, mtime and timezone", async (t) => {
   }
   assert.deepEqual(...results);
 });
+test(
+  "A10 transient and persistent Windows locks",
+  {
+    skip: process.platform !== "win32",
+  },
+  async (t) => {
+    const p = await project(t);
+    const target = p.baseDir + "/dist/мой.zip";
+    await p.put("dist/мой.zip", "previous");
+    const rename = fs.rename;
+    for (const [code, failures, attempts] of [
+      ["ENOSPC", Infinity, 1],
+      ["EPERM", Infinity, 8],
+      ["EPERM", 2, 3],
+      ["EBUSY", 1, 2],
+      ["EACCES", 1, 2],
+    ]) {
+      const old = await fs.readFile(target);
+      const error = Object.assign(new Error(code), { code });
+      let calls = 0;
+      const mock = t.mock.method(fs, "rename", async (...args) => {
+        assert.deepEqual(await fs.readFile(target), old);
+        if (++calls <= failures) throw error;
+        return rename(...args);
+      });
+      if (failures === Infinity) {
+        await assert.rejects(build({}, p), (e) => e === error);
+        assert.deepEqual(await fs.readFile(target), old);
+      } else {
+        assert.equal((await build({}, p)).ok, true);
+        assert.equal((await fs.readFile(target)).toString("ascii", 0, 2), "PK");
+      }
+      mock.mock.restore();
+      assert.equal(calls, attempts);
+      assert.deepEqual(await fs.readdir(p.baseDir + "/dist"), ["мой.zip"]);
+    }
+  },
+);
+
 test("A10 write, corruption, rename", async (t) => {
   for (const format of ["xml", "zip"])
     for (const previous of [false, true])

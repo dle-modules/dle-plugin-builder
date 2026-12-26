@@ -6,13 +6,13 @@
 
 ## Установка
 
-В каталоге проекта с `package.json` установите готовый пакет из GitHub Releases. Для нового проекта сначала выполните `pnpm init`.
+В каталоге проекта с `package.json` установите пакет из npm. Для нового проекта сначала выполните `pnpm init`.
 
 ```sh
-pnpm add -D https://github.com/dle-modules/dle-plugin-builder/releases/download/v0.1.0/dle-plugin-builder-0.1.0.tgz
+pnpm add -D dle-plugin-builder
 ```
 
-Также можно [скачать архив и контрольную сумму](https://github.com/dle-modules/dle-plugin-builder/releases/tag/v0.1.0) и выполнить `pnpm add -D ./dle-plugin-builder-0.1.0.tgz`. Для установки зависимостей нужен доступ к реестру или заполненный кеш pnpm. После установки сеть и TypeScript для сборки плагина не нужны.
+Также можно [скачать архив и контрольную сумму](https://github.com/dle-modules/dle-plugin-builder/releases/tag/v0.1.1) и выполнить `pnpm add -D ./dle-plugin-builder-0.1.1.tgz`. Для установки зависимостей нужен доступ к реестру или заполненный кеш pnpm. После установки сеть и TypeScript для сборки плагина не нужны.
 
 ## Быстрый старт
 
@@ -53,9 +53,9 @@ pnpm exec dle build
 
 ### Готовые примеры
 
-- [XML](https://github.com/dle-modules/dle-plugin-builder/tree/v0.1.0/examples/xml) копирует photo.xml в dist без изменения байтов.
-- [ZIP с ресурсами](https://github.com/dle-modules/dle-plugin-builder/tree/v0.1.0/examples/zip) собирает dist/photo.zip с photo.xml и assets/photo.css.
-- [Преобразование XML](https://github.com/dle-modules/dle-plugin-builder/tree/v0.1.0/examples/transform) заменяет имя на "Фотографии" в XML внутри dist/photo.zip.
+- [XML](https://github.com/dle-modules/dle-plugin-builder/tree/v0.1.1/examples/xml) копирует photo.xml в dist без изменения байтов.
+- [ZIP с ресурсами](https://github.com/dle-modules/dle-plugin-builder/tree/v0.1.1/examples/zip) собирает dist/photo.zip с photo.xml и assets/photo.css.
+- [Преобразование XML](https://github.com/dle-modules/dle-plugin-builder/tree/v0.1.1/examples/transform) заменяет имя на "Фотографии" в XML внутри dist/photo.zip.
 
 ## Команды
 
@@ -107,13 +107,13 @@ if (result.ok) {
 
 Параметры options необязательны, показаны значения по умолчанию. build самостоятельно выполняет проверку. Каждый вызов возвращает ok, fileCount, operationCount (null при невозможности подсчёта) и diagnostics с level (error или warning), code и message. Ошибки файловой системы и внутренние сбои отклоняют Promise. Результат проверяется в памяти и на диске до замены. Размер указан в байтах. Для больших архивов учитывайте расход памяти на все исходники и ZIP.
 
-Проверяется структура метаданных и операций по [ТЗ](https://github.com/dle-modules/dle-plugin-builder/blob/v0.1.0/DLE-PLUGIN-BUILDER-SPEC.md). PHP и SQL не исполняются. Применимость изменений, зависимости и работу плагина проверяйте на отдельном стенде.
+Проверяется структура метаданных и операций по [ТЗ](https://github.com/dle-modules/dle-plugin-builder/blob/v0.1.1/DLE-PLUGIN-BUILDER-SPEC.md). PHP и SQL не исполняются. Применимость изменений, зависимости и работу плагина проверяйте на отдельном стенде.
 
 ## Разработка
 
 Для разработки самого сборщика используйте pnpm 11.1.2 и Node.js 22.13+ из ветки 22 или Node.js 24. В клонированном репозитории выполните `pnpm install --frozen-lockfile`. Команда `pnpm pack` скомпилирует код и соберёт установочный архив.
 
-`pnpm run build` компилирует TypeScript. `pnpm test` компилирует пакет и выполняет автономные A01-A11 с локальной установкой из архива. Приёмка миграции описана в [протоколе](https://github.com/dle-modules/dle-plugin-builder/blob/v0.1.0/tasks/acceptance.md).
+`pnpm run build` компилирует TypeScript. `pnpm test` компилирует пакет и выполняет автономные A01-A11 с локальной установкой из архива. Приёмка миграции описана в [протоколе](https://github.com/dle-modules/dle-plugin-builder/blob/v0.1.1/tasks/acceptance.md).
 
 ## Ручной выпуск
 

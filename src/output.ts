@@ -2,6 +2,7 @@ import { randomUUID, createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { buffer } from "node:stream/consumers";
+import { setTimeout as delay } from "node:timers/promises";
 import { crc32 } from "node:zlib";
 import yazl from "yazl";
 import yauzl from "yauzl";
@@ -45,6 +46,39 @@ export async function verify(bytes: Buffer, entries: Entry[]) {
     reader.close();
   }
 }
+// Windows can briefly lock either file. Never unlink the previous build.
+async function replaceOutput(
+  output: string,
+  temp: string,
+  target: string,
+  saved: Buffer,
+) {
+  const waits = [25, 50, 100, 200, 400, 800, 1500];
+  for (let attempt = 0; ; attempt++) {
+    check(
+      (await directory(output)) === output,
+      "OUTPUT",
+      "Проверьте путь output",
+    );
+    if (attempt && !(await readSource(output, temp)).equals(saved))
+      throw Error("Output mismatch");
+    await checkTarget(target);
+    try {
+      await fs.rename(temp, target);
+      return;
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException)?.code;
+      if (
+        process.platform !== "win32" ||
+        attempt >= waits.length ||
+        !["EPERM", "EBUSY", "EACCES"].includes(code ?? "")
+      )
+        throw error;
+      await delay(waits[attempt]);
+    }
+  }
+}
+
 export async function publish(
   plan: Awaited<ReturnType<typeof select>>,
   xml: Buffer,
@@ -77,13 +111,7 @@ export async function publish(
     if (!saved.equals(bytes)) throw Error("Output mismatch");
     if (format === "zip") await verify(saved, entries);
     const sha256 = createHash("sha256").update(saved).digest("hex");
-    check(
-      (await directory(output)) === output,
-      "OUTPUT",
-      "Проверьте путь output",
-    );
-    await checkTarget(target);
-    await fs.rename(temp, target);
+    await replaceOutput(output, temp, target, saved);
     return { path: target, size: saved.length, sha256 };
   } catch (e) {
     // Never follow a redirected output directory during cleanup.
