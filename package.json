@@ -1,0 +1,47 @@
+{
+  "name": "dle-plugin-builder",
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": "22.x || 24.x"
+  },
+  "bin": {
+    "dle": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist/cli.js",
+    "dist/files.js",
+    "dist/index.js",
+    "dist/manifest.js",
+    "dist/output.js",
+    "dist/paths.js",
+    "dist/index.d.ts"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "pnpm run build && node --test",
+    "prepack": "pnpm run build",
+    "test:package": "node --test tests/package.test.mjs"
+  },
+  "dependencies": {
+    "minimatch": "^11.0.27",
+    "saxes": "^6.0.0",
+    "yauzl": "^3.4.0",
+    "yazl": "^3.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/yauzl": "^3.4.0",
+    "@types/yazl": "^3.3.1",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2",
+    "yaml": "^2.9.1"
+  },
+  "packageManager": "pnpm@11.1.2"
+}
