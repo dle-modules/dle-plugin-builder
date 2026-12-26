@@ -26,6 +26,7 @@ test("A11 tarball consumer", async (t) => {
   assert.deepEqual(
     pack.files.map((f) => f.path).sort(),
     [
+      "LICENSE",
       "README.md",
       "package.json",
       "dist/index.d.ts",
@@ -78,6 +79,16 @@ test("A11 tarball consumer", async (t) => {
     const store = path.dirname(pnpm(["store", "path"], process.cwd()).trim());
     pnpm(["install", "--offline", "--frozen-lockfile", "--store-dir", store]);
   }
+  const installed = path.join(baseDir, "node_modules", pack.name);
+  assert.equal(
+    await fs.readFile(path.join(installed, "LICENSE"), "utf8"),
+    await fs.readFile("LICENSE", "utf8"),
+  );
+  const metadata = JSON.parse(
+    await fs.readFile(path.join(installed, "package.json"), "utf8"),
+  );
+  assert.equal(metadata.license, "MIT");
+  assert.equal(metadata.version, pack.version);
   if (process.env.DLE_PACK_DIR)
     await fs.copyFile(
       pack.filename,

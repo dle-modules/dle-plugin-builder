@@ -1,6 +1,25 @@
 {
   "name": "dle-plugin-builder",
   "version": "0.1.0",
+  "description": "Build and validate DataLife Engine plugin packages",
+  "license": "MIT",
+  "author": "Pafnuty",
+  "homepage": "https://github.com/dle-modules/dle-plugin-builder",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dle-modules/dle-plugin-builder.git"
+  },
+  "bugs": {
+    "url": "https://github.com/dle-modules/dle-plugin-builder/issues"
+  },
+  "keywords": [
+    "dle",
+    "datalife-engine",
+    "plugin",
+    "builder",
+    "xml",
+    "zip"
+  ],
   "type": "module",
   "engines": {
     "node": "22.x || 24.x"
