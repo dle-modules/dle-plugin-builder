@@ -1,23 +1,63 @@
 # dle-plugin-builder
 
-Сборка плагинов DLE 22.0 из существующего XML. Проверено на Windows и Linux с Node.js 22 и 24. Совместимость с macOS не проверялась.
+Сборщик проверяет XML-манифест плагина DataLife Engine и создаёт XML или ZIP для штатного менеджера плагинов DLE 22.0. Проверено на Windows и Linux с Node.js 22 и 24. Совместимость с macOS не проверялась.
+
+[Изменения](https://github.com/dle-modules/dle-plugin-builder/blob/master/CHANGELOG.md) · [Лицензия MIT](LICENSE) · [Сообщить об ошибке](https://github.com/dle-modules/dle-plugin-builder/issues)
 
 ## Установка
 
-Для разработки используйте pnpm 11.1.2 (версия закреплена в package.json) и Node.js 22.13+ из ветки 22 или Node.js 24.
+В каталоге проекта с `package.json` установите готовый пакет из GitHub Releases. Для нового проекта сначала выполните `pnpm init`.
 
-В репозитории выполните `pnpm install --frozen-lockfile`, затем `pnpm pack`. В проекте плагина выполните `pnpm add -D /path/to/dle-plugin-builder-0.1.0.tgz`. Для установки нужен доступ к реестру или заполненный кеш pnpm. После установки сеть и TypeScript для сборки плагина не нужны.
+```sh
+pnpm add -D https://github.com/dle-modules/dle-plugin-builder/releases/download/v0.1.0/dle-plugin-builder-0.1.0.tgz
+```
 
-Скопируйте содержимое одного из каталогов примеров в пустой проект с установленным пакетом. Из корня этого проекта выполните
+Также можно [скачать архив и контрольную сумму](https://github.com/dle-modules/dle-plugin-builder/releases/tag/v0.1.0) и выполнить `pnpm add -D ./dle-plugin-builder-0.1.0.tgz`. Для установки зависимостей нужен доступ к реестру или заполненный кеш pnpm. После установки сеть и TypeScript для сборки плагина не нужны.
+
+## Быстрый старт
+
+Храните манифест и файлы для сайта в отдельном каталоге `plugin`. Сборщик создаст `dist` при первой сборке.
+
+```text
+my-plugin/
+├── package.json
+├── dle.config.mjs
+└── plugin/
+    └── photo.xml
+```
+
+Создайте `plugin/photo.xml` с минимальным манифестом для проверки сборки.
+
+```xml
+<dleplugin>
+  <name>Фото</name>
+  <version>1.0</version>
+  <description>Альбом</description>
+</dleplugin>
+```
+
+В `dle.config.mjs` укажите каталог исходников. По умолчанию сборщик создаёт ZIP.
+
+```js
+export default { input: "plugin" }
+```
+
+Из корня проекта выполните
 
 ```sh
 pnpm exec dle validate
 pnpm exec dle build
 ```
 
-- [xml](examples/xml) копирует photo.xml в dist без изменения байтов.
-- [zip](examples/zip) собирает dist/photo.zip с photo.xml и assets/photo.css.
-- [transform](examples/transform) заменяет имя на "Фотографии" в XML внутри dist/photo.zip.
+Результат — `dist/photo.zip` с единственным файлом `photo.xml` в корне. Для сборки отдельного XML добавьте `format: "xml"` в конфигурацию. Чтобы добавить стили, положите файл в `plugin/assets/photo.css` и задайте `files: ["assets/**/*.css"]` в режиме ZIP.
+
+### Готовые примеры
+
+- [XML](https://github.com/dle-modules/dle-plugin-builder/tree/v0.1.0/examples/xml) копирует photo.xml в dist без изменения байтов.
+- [ZIP с ресурсами](https://github.com/dle-modules/dle-plugin-builder/tree/v0.1.0/examples/zip) собирает dist/photo.zip с photo.xml и assets/photo.css.
+- [Преобразование XML](https://github.com/dle-modules/dle-plugin-builder/tree/v0.1.0/examples/transform) заменяет имя на "Фотографии" в XML внутри dist/photo.zip.
+
+## Команды
 
 Обе команды принимают `--config путь/dle.config.mjs` относительно текущего каталога и `--strict` для блокировки при предупреждениях. Доступны `dle --help` и `dle --version`. Код выхода 0 означает успех, 1 - ошибку проекта или блокировку в строгом режиме, 2 - ошибку вызова, загрузки, ввода-вывода или внутренний сбой. validate ничего не записывает.
 
@@ -67,11 +107,13 @@ if (result.ok) {
 
 Параметры options необязательны, показаны значения по умолчанию. build самостоятельно выполняет проверку. Каждый вызов возвращает ok, fileCount, operationCount (null при невозможности подсчёта) и diagnostics с level (error или warning), code и message. Ошибки файловой системы и внутренние сбои отклоняют Promise. Результат проверяется в памяти и на диске до замены. Размер указан в байтах. Для больших архивов учитывайте расход памяти на все исходники и ZIP.
 
-Проверяется структура метаданных и операций по [ТЗ](DLE-PLUGIN-BUILDER-SPEC.md). PHP и SQL не исполняются. Применимость изменений, зависимости и работу плагина проверяйте на отдельном стенде.
+Проверяется структура метаданных и операций по [ТЗ](https://github.com/dle-modules/dle-plugin-builder/blob/v0.1.0/DLE-PLUGIN-BUILDER-SPEC.md). PHP и SQL не исполняются. Применимость изменений, зависимости и работу плагина проверяйте на отдельном стенде.
 
 ## Разработка
 
-`pnpm run build` компилирует TypeScript. `pnpm test` компилирует пакет и выполняет автономные A01-A11 с локальной установкой из архива. Приёмка миграции описана в [протоколе](tasks/acceptance.md).
+Для разработки самого сборщика используйте pnpm 11.1.2 и Node.js 22.13+ из ветки 22 или Node.js 24. В клонированном репозитории выполните `pnpm install --frozen-lockfile`. Команда `pnpm pack` скомпилирует код и соберёт установочный архив.
+
+`pnpm run build` компилирует TypeScript. `pnpm test` компилирует пакет и выполняет автономные A01-A11 с локальной установкой из архива. Приёмка миграции описана в [протоколе](https://github.com/dle-modules/dle-plugin-builder/blob/v0.1.0/tasks/acceptance.md).
 
 ## Ручной выпуск
 
